@@ -1,0 +1,78 @@
+### Category API — VS Code REST Client requests
+### Install the "REST Client" extension, then click "Send Request" above each block.
+
+@base = http://localhost:4000/api/v1
+
+###
+# 1. Health check
+GET http://localhost:4000/health
+
+###
+# 2. Create root: Electronics
+POST {{base}}/categories
+Content-Type: application/json
+
+{ "name": "Electronics" }
+
+###
+# 3. Create Layer 2: Accessories — replace parentId with the id from step 2
+POST {{base}}/categories
+Content-Type: application/json
+
+{ "name": "Accessories", "parentId": "<ELEC_ID>" }
+
+###
+# 4. Create Layer 3: Wearable Accessories
+POST {{base}}/categories
+Content-Type: application/json
+
+{ "name": "Wearable Accessories", "parentId": "<ACCESSORIES_ID>" }
+
+###
+# 5. Create Layer 4: Smart Watch
+POST {{base}}/categories
+Content-Type: application/json
+
+{ "name": "Smart Watch", "parentId": "<WEARABLE_ID>" }
+
+###
+# 6. Try Layer 5 — should FAIL with 400 ("Maximum nesting depth of 4 levels exceeded")
+POST {{base}}/categories
+Content-Type: application/json
+
+{ "name": "Apple Watch", "parentId": "<SMART_WATCH_ID>" }
+
+###
+# 7. Get full nested tree
+GET {{base}}/categories
+
+###
+# 8. Get one category with breadcrumb
+GET {{base}}/categories/<SMART_WATCH_ID>
+
+###
+# 9. Search — returns matches with breadcrumb
+GET {{base}}/categories/search?q=smart
+
+###
+# 10. Update (rename)
+PUT {{base}}/categories/<ELEC_ID>
+Content-Type: application/json
+
+{ "name": "Consumer Electronics" }
+
+###
+# 11. Cascade deactivate the root → all descendants get isActive: false
+PATCH {{base}}/categories/<ELEC_ID>/deactivate
+
+###
+# 12. Try to activate a child while parent is inactive → should FAIL with 409
+PATCH {{base}}/categories/<SMART_WATCH_ID>/activate
+
+###
+# 13. Reactivate the root, then activate children
+PATCH {{base}}/categories/<ELEC_ID>/activate
+
+###
+# 14. Delete (only allowed if no children)
+DELETE {{base}}/categories/<SMART_WATCH_ID>
